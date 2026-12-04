@@ -772,6 +772,8 @@ rd_eval_space_gen(E_Space space)
   return result;
 }
 
+thread_static E_SpaceRangeFlags *rd_ipc_eval_read_flags = 0;
+
 internal B32
 rd_eval_space_read(E_Space space, void *out, E_SpaceRangeInfo *out_range_info, Rng1U64 range)
 {
@@ -795,6 +797,11 @@ rd_eval_space_read(E_Space space, void *out, E_SpaceRangeInfo *out_range_info, R
         {
           D_ProcessMemorySlice slice = d_process_memory_slice_from_vaddr_range(scratch.arena, entity->handle, range, 0, rd_state->frame_eval_memread_endt_us);
           String8 data = slice.data;
+          if(rd_ipc_eval_read_flags != 0)
+          {
+            *rd_ipc_eval_read_flags |= E_SpaceRangeFlag_Stale*!!slice.stale;
+            *rd_ipc_eval_read_flags |= E_SpaceRangeFlag_AnyByteBad*(slice.any_byte_bad || data.size != dim_1u64(range));
+          }
           if(data.size == dim_1u64(range))
           {
             result = 1;
@@ -14076,12 +14083,18 @@ rd_frame(void)
             // we'd only be able to do that by setting up an entirely new evaluation context,
             // which is currently a ton of code & laborious & duplicative, so we need to tighten
             // that up first. @eval_regressions
+            //- isolate expression bundles so the reads from an earlier evaluation cannot hide from this request
+            U64 prev_scope_id = e_cache->scope_id;
+            e_cache->scope_id = ++e_cache->scope_id_gen;
+            E_SpaceRangeFlags read_flags = 0;
+            E_SpaceRangeFlags *prev_read_flags = rd_ipc_eval_read_flags;
+            rd_ipc_eval_read_flags = &read_flags;
             String8 expr = rd_regs()->expr;
             E_Eval eval = e_eval_from_string(expr);
             E_Eval type_eval = e_eval_from_stringf("typeof(%S)", expr);
             EV_StringParams string_params =
             {
-              .flags = EV_StringFlag_ReadOnlyDisplayRules | rd_state->eval_viz_base_string_flags,
+              .flags = EV_StringFlag_ReadOnlyDisplayRules | EV_StringFlag_BoundedMemoryReads | rd_state->eval_viz_base_string_flags,
               .radix = 10,
             };
             if(rd_regs()->disable_addresses)
@@ -14090,6 +14103,10 @@ rd_frame(void)
             }
             String8 value_string = ev_value_string_from_eval(scratch.arena, &string_params, eval, 512);
             String8 type_value_string = ev_value_string_from_eval(scratch.arena, &string_params, type_eval, 512);
+            rd_ipc_eval_read_flags = prev_read_flags;
+            e_cache->scope_id = prev_scope_id;
+            String8 memory_status = ((read_flags & E_SpaceRangeFlag_Stale) ? s("pending") :
+                                     (read_flags & E_SpaceRangeFlag_AnyByteBad) ? s("unreadable") : s("ready"));
             String8List msgs_strings = {0};
             for EachNode(msg, E_Msg, eval.msgs.first)
             {
@@ -14102,6 +14119,7 @@ rd_frame(void)
             str8_list_pushf(rd_state->cmd_output_arena, &rd_state->cmd_outputs, " value: \"%S\"\n", escaped_from_raw_str8(scratch.arena, value_string));
             str8_list_pushf(rd_state->cmd_output_arena, &rd_state->cmd_outputs, " type:  \"%S\"\n", escaped_from_raw_str8(scratch.arena, type_value_string));
             str8_list_pushf(rd_state->cmd_output_arena, &rd_state->cmd_outputs, " msgs:  \"%S\"\n", escaped_from_raw_str8(scratch.arena, msgs_string));
+            str8_list_pushf(rd_state->cmd_output_arena, &rd_state->cmd_outputs, " memory_status: \"%S\"\n", memory_status);
             str8_list_pushf(rd_state->cmd_output_arena, &rd_state->cmd_outputs, "}\n");
           }break;
           case RD_CmdKind_LineFromVAddr:

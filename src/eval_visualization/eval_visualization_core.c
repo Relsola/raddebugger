@@ -1760,7 +1760,8 @@ ev_string_iter_next(Arena *arena, EV_StringIter *it, String8 *out_string)
           U8 byte = 0;
           U64 byte_bad_flags = 0;
           E_SpaceRangeInfo range_info = {.byte_bad_flags = &byte_bad_flags};
-          if(ptr_data->value_eval.space.kind == E_SpaceKind_Null)
+          if(ptr_data->value_eval.space.kind == E_SpaceKind_Null ||
+             (params->flags & EV_StringFlag_BoundedMemoryReads))
           {
             ptr_data->addr_is_good = 1;
           }
@@ -1820,10 +1821,51 @@ ev_string_iter_next(Arena *arena, EV_StringIter *it, String8 *out_string)
 #define EV_STRING_ITER_STRING_BUFFER_CAPACITY 4096
               U64 string_buffer_size = EV_STRING_ITER_STRING_BUFFER_CAPACITY;
               U8 *string_buffer = push_array(scratch.arena, U8, string_buffer_size);
+              U64 element_size = ptr_data->direct_type->byte_size;
               if(type_kind == E_TypeKind_Array && eval.irtree.mode == E_Mode_Value)
               {
                 StaticAssert(sizeof(eval.value.u512.u8) <= EV_STRING_ITER_STRING_BUFFER_CAPACITY, ev_string_iter_value_string_buffer_size_check);
                 MemoryCopy(string_buffer, eval.value.u512.u8, sizeof(eval.value.u512.u8));
+              }
+              else if(params->flags & EV_StringFlag_BoundedMemoryReads)
+              {
+                //- stop reading at the array bound or the first terminator, without requesting subsequent pages
+                U64 unit_size = (element_size == 2 || element_size == 4) ? element_size : 1;
+                U64 string_memory_addr = ptr_data->value_eval.value.u64;
+                U64 capacity = string_buffer_size - unit_size;
+                if(type_kind == E_TypeKind_Array && ptr_data->type->count != 0)
+                {
+                  capacity = Min(capacity, e_type_byte_size_from_key(type_key));
+                }
+                if(type_kind == E_TypeKind_Ptr && string_memory_addr == 0)
+                {
+                  capacity = 0;
+                }
+                capacity = AlignDownPow2(capacity, unit_size);
+                for(U64 off = 0; off < capacity;)
+                {
+                  U64 addr = string_memory_addr + off;
+                  U64 page_left = KB(4) - addr%KB(4);
+                  U64 size = Min(capacity-off, AlignPow2(page_left, unit_size));
+                  if(!e_space_read(eval.space, string_buffer+off, 0, r1u64(addr, addr+size)))
+                  {
+                    break;
+                  }
+                  U64 end = off+size;
+                  for(; off < end; off += unit_size)
+                  {
+                    U32 unit = 0;
+                    MemoryCopy(&unit, string_buffer+off, unit_size);
+                    if(unit == 0)
+                    {
+                      break;
+                    }
+                  }
+                  if(off < end)
+                  {
+                    break;
+                  }
+                }
               }
               else
               {
@@ -1840,7 +1882,6 @@ ev_string_iter_next(Arena *arena, EV_StringIter *it, String8 *out_string)
               }
               
               // rjf: check element size - if non-U8, assume UTF-16 or UTF-32 based on type, and convert
-              U64 element_size = ptr_data->direct_type->byte_size;
               String8 string = {0};
               switch(element_size)
               {
@@ -1854,7 +1895,8 @@ ev_string_iter_next(Arena *arena, EV_StringIter *it, String8 *out_string)
               {
                 string = str8_prefix(string, params->limit_strings_size);
               }
-              else if(type_kind == E_TypeKind_Array && ptr_data->type->count != 0)
+              else if(type_kind == E_TypeKind_Array && ptr_data->type->count != 0 &&
+                      (eval.irtree.mode == E_Mode_Value || !(params->flags & EV_StringFlag_BoundedMemoryReads)))
               {
                 string = str8_prefix(string, ptr_data->type->count);
               }

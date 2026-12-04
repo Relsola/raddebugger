@@ -7314,6 +7314,12 @@ d_memory_artifact_create(String8 key, B32 *cancel_signal, AC_Status *status_out,
       hash = c_submit_data(content_key, &range_arena, str8((U8 *)range_base, zero_terminated_size));
       gen_out[0] = pre_read_mem_gen;
     }
+    else if(range_base == 0 && range_size != 0 && pre_read_mem_gen == post_read_mem_gen)
+    {
+      //- a failed read must not make the previous contents current
+      hash = c_submit_data(content_key, 0, str8_lit(""));
+      gen_out[0] = pre_read_mem_gen;
+    }
     
     //- rjf: wakeup on new submissions
     if(!u128_match(u128_zero(), hash))

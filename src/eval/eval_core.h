@@ -1040,6 +1040,7 @@ struct E_CacheBundle
   E_Interpretation interpretation;
   U64 space_gen;
   E_MsgList msgs;
+  U64 scope_id;
 };
 
 typedef struct E_CacheNode E_CacheNode;
@@ -1095,6 +1096,8 @@ struct E_Cache
   
   //- rjf: key ID generation counter
   U64 key_id_gen;
+  U64 scope_id;
+  U64 scope_id_gen;
   
   //- rjf: key -> bundle, string -> bundle tables
   U64 key_slots_count;

@@ -773,6 +773,8 @@ e_select_base_ctx(E_BaseCtx *ctx)
   //- rjf: reset the evaluation cache
   arena_pop_to(e_cache->arena, e_cache->arena_eval_start_pos);
   e_cache->key_id_gen = 0;
+  e_cache->scope_id = 0;
+  e_cache->scope_id_gen = 0;
   e_cache->key_slots_count = 4096;
   e_cache->key_slots = push_array(e_cache->arena, E_CacheSlot, e_cache->key_slots_count);
   e_cache->string_slots_count = 4096;
@@ -974,13 +976,14 @@ e_key_from_string(String8 string)
   {
     parent_key = e_cache->top_parent_node->key;
   }
-  U64 hash = e_hash_from_string(parent_key.u64, string);
+  U64 hash = e_hash_from_string(parent_key.u64 ^ e_cache->scope_id, string);
   U64 slot_idx = hash%e_cache->string_slots_count;
   E_CacheSlot *slot = &e_cache->string_slots[slot_idx];
   E_CacheNode *node = 0;
   for(E_CacheNode *n = slot->first; n != 0; n = n->string_next)
   {
-    if(e_key_match(parent_key, n->bundle.parent_key) &&
+    if(n->bundle.scope_id == e_cache->scope_id &&
+       e_key_match(parent_key, n->bundle.parent_key) &&
        str8_match(n->bundle.string, string, 0) &&
        (n->bundle.interpretation.space.kind == E_SpaceKind_Null ||
         e_space_gen(n->bundle.interpretation.space) == n->bundle.space_gen))
@@ -1002,6 +1005,7 @@ e_key_from_string(String8 string)
     node->bundle.key = key;
     node->bundle.parent_key = parent_key;
     node->bundle.string = push_str8_copy(e_cache->arena, string);
+    node->bundle.scope_id = e_cache->scope_id;
   }
   return node->bundle.key;
 }
