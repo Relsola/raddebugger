@@ -1,0 +1,896 @@
+{
+  "menus": {
+    "File": ["File", "文件(F)"],
+    "Window": ["Window", "窗口(W)"],
+    "Panel": ["Panel", "面板(P)"],
+    "Tab": ["Tab", "标签页(V)"],
+    "Targets": ["Targets", "目标(T)"],
+    "Control": ["Control", "调试(C)"],
+    "Help": ["Help", "帮助(H)"]
+  },
+  "open_tab_description": {
+    "en": "Opens a {name} tab.",
+    "zh": "打开{name}标签页。"
+  },
+  "debug_commands": {
+    "launch_and_run": {
+      "name": ["Launch and Run", "启动并运行"],
+      "description": ["Starts debugging a new instance of a target, then runs.", "启动选中的调试目标并继续运行。"]
+    },
+    "launch_and_step_into": {
+      "name": ["Launch and Step Into", "启动并进入"],
+      "description": ["Starts debugging a new instance of a target, then stops at the program's entry point.", "启动选中的调试目标并停在程序入口点。"]
+    },
+    "kill": {
+      "name": ["Kill", "终止进程"],
+      "description": ["Kills the specified existing attached process(es).", "终止指定的调试进程。"]
+    },
+    "kill_all": {
+      "name": ["Kill All", "终止所有进程"],
+      "description": ["Kills all attached processes.", "终止所有已附加的进程。"]
+    },
+    "detach": {
+      "name": ["Detach", "分离进程"],
+      "description": ["Detaches the specified attached process(es).", "解除与指定进程的调试连接。"]
+    },
+    "continue": {
+      "name": ["Continue", "继续运行"],
+      "description": ["Continues executing all attached processes.", "继续运行所有已附加的进程。"]
+    },
+    "step_into_inst": {
+      "name": ["Step Into (Assembly)", "单步进入（指令）"],
+      "description": ["Performs a step that goes into calls, at the instruction level.", "执行一条指令，遇到函数调用时进入函数。"]
+    },
+    "step_over_inst": {
+      "name": ["Step Over (Assembly)", "单步跳过（指令）"],
+      "description": ["Performs a step that skips calls, at the instruction level.", "执行一条指令，遇到函数调用时跳过函数。"]
+    },
+    "step_into_line": {
+      "name": ["Step Into (Line)", "单步进入（源码行）"],
+      "description": ["Performs a step that goes into calls, at the source code line level.", "执行一行源码，遇到函数调用时进入函数。"]
+    },
+    "step_over_line": {
+      "name": ["Step Over (Line)", "单步跳过（源码行）"],
+      "description": ["Performs a step that skips calls, at the source code line level.", "执行一行源码，遇到函数调用时跳过函数。"]
+    },
+    "step_out": {
+      "name": ["Step Out", "单步跳出"],
+      "description": ["Runs to the first instruction after the current scope is exited.", "运行到当前函数返回后的第一条指令。"]
+    },
+    "step_to_exit": {
+      "name": ["Step To Exit", "运行到当前作用域结束"]
+    },
+    "halt": {
+      "name": ["Halt", "暂停所有进程"],
+      "description": ["Halts all attached processes.", "暂停所有已附加的进程。"]
+    },
+    "run_to_line": {
+      "name": ["Run To Line", "运行到指定行"],
+      "description": ["Runs until a particular source line is hit.", "运行到指定的源码行。"]
+    },
+    "run_to_name": {
+      "name": ["Run To Name", "运行到指定符号"],
+      "description": ["Runs until a particular symbol name is hit.", "运行到指定的符号。"]
+    },
+    "run": {
+      "name": ["Run", "运行"],
+      "description": ["Runs all targets after starting them if they have not been started yet.", "启动尚未运行的调试目标，然后继续执行。"]
+    },
+    "restart": {
+      "name": ["Restart", "重新启动"],
+      "description": ["Kills all attached processes, then launches all active targets.", "终止已附加的进程并重新启动活动目标。"]
+    },
+    "step_into": {
+      "name": ["Step Into", "单步进入"],
+      "description": ["Steps once, possibly into function calls, for either source lines or instructions (whichever is selected).", "单步执行源码或指令，遇到函数调用时进入函数。"]
+    },
+    "step_over": {
+      "name": ["Step Over", "单步跳过"],
+      "description": ["Steps once, always over function calls, for either source lines or instructions.", "单步执行源码或指令，遇到函数调用时跳过函数。"]
+    },
+    "freeze_thread": {
+      "name": ["Freeze Thread", "挂起线程"]
+    },
+    "thaw_thread": {
+      "name": ["Thaw Thread", "恢复线程"]
+    },
+    "freeze_process": {
+      "name": ["Freeze Process", "挂起进程"]
+    },
+    "thaw_process": {
+      "name": ["Thaw Process", "恢复进程"]
+    },
+    "download_module_debug_info": {
+      "name": ["Download Module Debug Info", "下载模块调试信息"]
+    },
+    "attach": {
+      "name": ["Attach", "附加到进程"],
+      "description": ["Attaches to a process that is already running on the local machine.", "附加到一个正在运行的进程。"]
+    },
+    "open_crash_dump": {
+      "name": ["Open Crash Dump", "打开崩溃转储"],
+      "description": ["Opens a crash dump file and recreates debuggee state at the time of the crash.", "打开崩溃转储以查看其中的调试状态。"]
+    }
+  },
+  "commands": {
+    "exit": {
+      "name": ["Exit", "退出"]
+    },
+    "open_palette": {
+      "name": ["Open Palette", "打开命令面板"],
+      "description": ["Opens the palette.", "搜索命令、设置、快捷键和调试对象。"]
+    },
+    "run_command": {
+      "name": ["Run Command", "执行命令"],
+      "description": ["Runs a command from the command palette.", "从命令面板执行一条命令。"]
+    },
+    "select_thread": {
+      "name": ["Select Thread", "选择线程"]
+    },
+    "up_one_frame": {
+      "name": ["Up One Frame", "上一层栈帧"]
+    },
+    "down_one_frame": {
+      "name": ["Down One Frame", "下一层栈帧"]
+    },
+    "inc_window_font_size": {
+      "name": ["Increase Window Font Size", "增大窗口字号"]
+    },
+    "dec_window_font_size": {
+      "name": ["Decrease Window Font Size", "减小窗口字号"]
+    },
+    "inc_view_font_size": {
+      "name": ["Increase View Font Size", "增大视图字号"]
+    },
+    "dec_view_font_size": {
+      "name": ["Decrease View Font Size", "减小视图字号"]
+    },
+    "open_window": {
+      "name": ["Open New Window", "新建窗口"],
+      "description": ["Opens a new window.", "打开新的调试器窗口。"]
+    },
+    "window_settings": {
+      "name": ["Window Settings", "窗口设置"]
+    },
+    "close_window": {
+      "name": ["Close Window", "关闭窗口"],
+      "description": ["Closes an opened window.", "关闭当前调试器窗口。"]
+    },
+    "toggle_fullscreen": {
+      "name": ["Toggle Fullscreen", "切换全屏"]
+    },
+    "reset_to_default_panels": {
+      "name": ["Reset To Default Panel Layout", "恢复默认面板布局"]
+    },
+    "new_panel_left": {
+      "name": ["Split Panel Left", "向左拆分面板"]
+    },
+    "new_panel_up": {
+      "name": ["Split Panel Up", "向上拆分面板"]
+    },
+    "new_panel_right": {
+      "name": ["Split Panel Right", "向右拆分面板"]
+    },
+    "new_panel_down": {
+      "name": ["Split Panel Down", "向下拆分面板"]
+    },
+    "next_panel": {
+      "name": ["Focus Next Panel", "聚焦下一个面板"]
+    },
+    "prev_panel": {
+      "name": ["Focus Previous Panel", "聚焦上一个面板"]
+    },
+    "zoom_panel": {
+      "name": ["Zoom Panel", "最大化面板"]
+    },
+    "unzoom_panel": {
+      "name": ["Unzoom Panel", "还原面板大小"]
+    },
+    "toggle_zoom_panel": {
+      "name": ["Toggle Panel Zoom", "切换面板最大化"]
+    },
+    "undo": {
+      "name": ["Undo", "撤销"]
+    },
+    "redo": {
+      "name": ["Redo", "重做"]
+    },
+    "close_panel": {
+      "name": ["Close Panel", "关闭面板"]
+    },
+    "next_tab": {
+      "name": ["Focus Next Tab", "切换到下一个标签页"]
+    },
+    "prev_tab": {
+      "name": ["Focus Previous Tab", "切换到上一个标签页"]
+    },
+    "move_tab_right": {
+      "name": ["Move Tab Right", "向右移动标签页"]
+    },
+    "move_tab_left": {
+      "name": ["Move Tab Left", "向左移动标签页"]
+    },
+    "open_tab": {
+      "name": ["Open New Tab", "新建标签页"],
+      "description": ["Opens a new tab.", "在面板中打开新的标签页。"]
+    },
+    "duplicate_tab": {
+      "name": ["Duplicate Tab", "复制标签页"]
+    },
+    "copy_tab_full_path": {
+      "name": ["Copy Full Path", "复制完整路径"]
+    },
+    "close_tab": {
+      "name": ["Close Tab", "关闭标签页"],
+      "description": ["Closes the currently opened tab.", "关闭当前标签页。"]
+    },
+    "tab_bar_top": {
+      "name": ["Anchor Tab Bar To Top", "标签栏移到顶部"]
+    },
+    "tab_bar_bottom": {
+      "name": ["Anchor Tab Bar To Bottom", "标签栏移到底部"]
+    },
+    "tab_settings": {
+      "name": ["Selected Tab Settings", "当前标签页设置"]
+    },
+    "open": {
+      "name": ["Open", "打开"],
+      "description": ["Opens a file.", "打开指定路径的文件。"]
+    },
+    "open_source_file_from_debug_info": {
+      "name": ["Open Source File From Debug Info", "从调试信息打开源文件"]
+    },
+    "switch_to_partner_file": {
+      "name": ["Switch To Partner File", "切换头文件或实现文件"]
+    },
+    "show_file_in_explorer": {
+      "name": ["Show File In Explorer", "在资源管理器中显示"]
+    },
+    "go_to_source": {
+      "name": ["Go To Source", "转到源代码"]
+    },
+    "set_file_replacement_path": {
+      "name": ["Set File Replacement Path", "设置源文件替代路径"]
+    },
+    "new_user": {
+      "name": ["New User", "新建用户配置"]
+    },
+    "new_project": {
+      "name": ["New Project", "新建项目"]
+    },
+    "open_user": {
+      "name": ["Open User", "打开用户配置"]
+    },
+    "open_project": {
+      "name": ["Open Project", "打开项目"],
+      "description": ["Opens a project file path, immediately loading it, and begins autosaving to it.", "打开项目配置文件。"]
+    },
+    "open_recent_project": {
+      "name": ["Open Recent Project", "打开最近的项目"],
+      "description": ["Opens a recently used project file.", "从最近使用的项目中选择一个打开。"]
+    },
+    "save_user": {
+      "name": ["Save User", "保存用户配置"]
+    },
+    "save_project": {
+      "name": ["Save Project", "保存项目"],
+      "description": ["Saves project data to a file, and sets the current project path as that path.", "将项目保存到指定路径。"]
+    },
+    "user_settings": {
+      "name": ["User Settings", "用户设置"],
+      "description": ["Opens user settings.", "打开用户设置。"]
+    },
+    "project_settings": {
+      "name": ["Project Settings", "项目设置"],
+      "description": ["Opens project settings.", "打开当前项目的设置。"]
+    },
+    "copy": {
+      "name": ["Copy", "复制"]
+    },
+    "cut": {
+      "name": ["Cut", "剪切"]
+    },
+    "paste": {
+      "name": ["Paste", "粘贴"]
+    },
+    "goto_line": {
+      "name": ["Go To Line", "转到行"],
+      "description": ["Jumps to a line number in the current code file.", "跳转到当前源码文件的指定行。"]
+    },
+    "goto_address": {
+      "name": ["Go To Address", "转到地址"],
+      "description": ["Jumps to an address in the current memory or disassembly view.", "在内存或反汇编视图中跳转到指定地址。"]
+    },
+    "center_cursor": {
+      "name": ["Center Cursor", "将光标移到视图中央"]
+    },
+    "find_next": {
+      "name": ["Find Next", "查找下一处"]
+    },
+    "find_prev": {
+      "name": ["Find Previous", "查找上一处"]
+    },
+    "find_thread": {
+      "name": ["Find Thread", "查找线程"]
+    },
+    "find_selected_thread": {
+      "name": ["Find Selected Thread", "查找选中的线程"]
+    },
+    "goto_name": {
+      "name": ["Go To Name", "转到符号"]
+    },
+    "toggle_watch_expr": {
+      "name": ["Toggle Watch Expression", "切换监视表达式"],
+      "description": ["Adds or removes an expression to an opened watch view.", "向监视视图添加或移除一条表达式。"]
+    },
+    "toggle_watch_expr_at_cursor": {
+      "name": ["Toggle Watch Expression At Cursor", "切换光标处的监视表达式"]
+    },
+    "toggle_watch_expr_at_mouse": {
+      "name": ["Toggle Watch Expression At Mouse", "切换鼠标处的监视表达式"]
+    },
+    "save_cfg_to_project": {
+      "name": ["Save To Project", "保存到项目"]
+    },
+    "add_breakpoint": {
+      "name": ["Add Line Breakpoint", "添加行断点"]
+    },
+    "add_address_breakpoint": {
+      "name": ["Add Address Breakpoint", "添加地址断点"],
+      "description": ["Places a breakpoint on the specified address.", "在指定地址设置断点。"]
+    },
+    "add_function_breakpoint": {
+      "name": ["Add Function Breakpoint", "添加函数断点"]
+    },
+    "toggle_breakpoint": {
+      "name": ["Toggle Line Breakpoint", "切换行断点"],
+      "description": ["Places or removes a breakpoint at a given location (file path and line number, address, or symbol name).", "在当前源码行切换断点。"]
+    },
+    "remove_breakpoint": {
+      "name": ["Remove Breakpoint", "移除断点"],
+      "description": ["Removes an existing breakpoint.", "删除已有断点。"]
+    },
+    "enable_breakpoint": {
+      "name": ["Enable Breakpoint", "启用断点"],
+      "description": ["Enables a breakpoint.", "启用已有断点。"]
+    },
+    "disable_breakpoint": {
+      "name": ["Disable Breakpoint", "禁用断点"],
+      "description": ["Disables a breakpoint.", "禁用已有断点。"]
+    },
+    "clear_breakpoints": {
+      "name": ["Clear Breakpoints", "清除所有断点"],
+      "description": ["Removes all breakpoints.", "移除所有断点。"]
+    },
+    "clear_output": {
+      "name": ["Clear Output", "清除输出"]
+    },
+    "add_watch_pin": {
+      "name": ["Add Watch Pin", "固定监视项"]
+    },
+    "toggle_watch_pin": {
+      "name": ["Toggle Watch Pin", "切换监视项固定状态"]
+    },
+    "load_debug_info": {
+      "name": ["Load Debug Info", "载入调试信息"]
+    },
+    "unload_debug_info": {
+      "name": ["Unload Debug Info", "卸载调试信息"]
+    },
+    "add_file_path_map": {
+      "name": ["Add File Path Map", "添加文件路径映射"]
+    },
+    "edit_user_theme": {
+      "name": ["Edit User Theme", "编辑用户主题"]
+    },
+    "edit_project_theme": {
+      "name": ["Edit Project Theme", "编辑项目主题"]
+    },
+    "add_target": {
+      "name": ["Add Target", "添加调试目标"],
+      "description": ["Adds a new target.", "添加一个可启动的调试目标。"]
+    },
+    "select_target": {
+      "name": ["Select Target", "选择调试目标"]
+    },
+    "enable_target": {
+      "name": ["Enable Target", "启用调试目标"]
+    },
+    "disable_target": {
+      "name": ["Disable Target", "禁用调试目标"]
+    },
+    "remove_target": {
+      "name": ["Remove Target", "移除调试目标"]
+    },
+    "find_code_location": {
+      "name": ["Find Code Location", "定位代码"]
+    },
+    "go_to_memory": {
+      "name": ["Go To Memory", "转到内存视图"]
+    },
+    "break_when_value_changes": {
+      "name": ["Break When Value Changes", "值变化时中断"],
+      "description": ["Adds a new write data breakpoint for this variable's range.", "设置数据断点，在值发生变化时中断。"]
+    },
+    "search": {
+      "name": ["Search", "查找"]
+    },
+    "search_backwards": {
+      "name": ["Search Backwards", "反向查找"]
+    },
+    "pick_file_replacement": {
+      "name": ["Pick File Replacement", "选择替代文件"]
+    },
+    "pick_file_path": {
+      "name": ["Pick File Path", "选择文件路径"]
+    }
+  },
+  "watch_tabs": {
+    "watches": {
+      "name": ["Watch", "监视"]
+    },
+    "locals": {
+      "name": ["Locals", "局部变量"]
+    },
+    "registers": {
+      "name": ["Registers", "寄存器"]
+    },
+    "globals": {
+      "name": ["Globals", "全局变量"]
+    },
+    "thread_locals": {
+      "name": ["Thread Locals", "线程局部变量"]
+    },
+    "types": {
+      "name": ["Types", "类型"]
+    },
+    "procedures": {
+      "name": ["Procedures", "函数"]
+    },
+    "call_stack": {
+      "name": ["Call Stack", "调用堆栈"]
+    },
+    "targets": {
+      "name": ["Targets", "调试目标"]
+    },
+    "breakpoints": {
+      "name": ["Breakpoints", "断点"]
+    },
+    "watch_pins": {
+      "name": ["Watch Pins", "固定监视"]
+    },
+    "debug_infos": {
+      "name": ["Debug Info", "调试信息"]
+    },
+    "threads": {
+      "name": ["Threads", "线程"]
+    },
+    "processes": {
+      "name": ["Processes", "进程"]
+    },
+    "servers": {
+      "name": ["Servers", "服务器"]
+    },
+    "modules": {
+      "name": ["Modules", "模块"]
+    },
+    "file_path_maps": {
+      "name": ["File Path Map", "文件路径映射"]
+    },
+    "type_views": {
+      "name": ["Type Views", "类型视图"]
+    }
+  },
+  "view_tabs": {
+    "output": {
+      "name": ["Output", "输出"]
+    },
+    "text": {
+      "name": ["Text", "文本"]
+    },
+    "disasm": {
+      "name": ["Disassembly", "反汇编"]
+    },
+    "memory": {
+      "name": ["Memory", "内存"]
+    },
+    "bitmap": {
+      "name": ["Bitmap", "位图"]
+    },
+    "color": {
+      "name": ["Color", "颜色"]
+    },
+    "geo3d": {
+      "name": ["Geometry (3D)", "三维几何"]
+    }
+  },
+  "labels": {
+    "window": {
+      "name": ["Window", "窗口"]
+    },
+    "panel": {
+      "name": ["Panel", "面板"]
+    },
+    "tab": {
+      "name": ["Tab", "标签页"]
+    },
+    "src": {
+      "name": ["Source", "源"]
+    },
+    "dst": {
+      "name": ["Destination", "目标位置"]
+    },
+    "source": {
+      "name": ["Source", "源码"]
+    },
+    "label": {
+      "name": ["Label", "标签"]
+    },
+    "threads": {
+      "name": ["Threads", "线程"]
+    },
+    "processes": {
+      "name": ["Processes", "进程"]
+    },
+    "disasm": {
+      "name": ["Disassembly", "反汇编"]
+    },
+    "text": {
+      "name": ["Text", "文本"]
+    },
+    "type": {
+      "name": ["Type", "类型"]
+    },
+    "procedure": {
+      "name": ["Procedure", "函数"]
+    },
+    "global_variable": {
+      "name": ["Global Variable", "全局变量"]
+    },
+    "thread_local": {
+      "name": ["Thread Local", "线程局部变量"]
+    },
+    "output": {
+      "name": ["Output", "输出"]
+    },
+    "local": {
+      "name": ["Local", "局部变量"]
+    },
+    "memory": {
+      "name": ["Memory", "内存"]
+    },
+    "disabled": {
+      "name": ["Disabled", "已禁用"]
+    },
+    "debug_subprocesses": {
+      "name": ["Debug Subprocesses", "调试子进程"]
+    },
+    "environment": {
+      "name": ["Environment", "环境变量"]
+    },
+    "frozen": {
+      "name": ["Frozen", "已挂起"]
+    },
+    "unattached_processes": {
+      "name": ["Unattached Processes", "未附加的进程"]
+    },
+    "user": {
+      "name": ["User", "用户配置"]
+    },
+    "project": {
+      "name": ["Project", "项目"]
+    },
+    "show_addresses": {
+      "name": ["Show Addresses", "显示地址"]
+    },
+    "show_code_bytes": {
+      "name": ["Show Code Bytes", "显示机器码"]
+    },
+    "show_source_lines": {
+      "name": ["Show Source Lines", "显示源码行"]
+    },
+    "show_symbol_names": {
+      "name": ["Show Symbol Names", "显示符号名"]
+    },
+    "show_line_numbers": {
+      "name": ["Show Line Numbers", "显示行号"]
+    },
+    "bitmap": {
+      "name": ["Bitmap", "位图"]
+    },
+    "geo3d": {
+      "name": ["Geometry (3D)", "三维几何"]
+    },
+    "break_on_read": {
+      "name": ["Break On Read", "读取时中断"]
+    },
+    "break_on_write": {
+      "name": ["Break On Write", "写入时中断"]
+    },
+    "break_on_execute": {
+      "name": ["Break On Execution", "执行时中断"]
+    },
+    "font_size": {
+      "name": ["Font Size", "字号"]
+    },
+    "type_view": {
+      "name": ["Type View", "类型视图"]
+    },
+    "file_path_map": {
+      "name": ["File Path Map", "文件路径映射"]
+    },
+    "watch_pin": {
+      "name": ["Watch Pin", "固定监视项"]
+    },
+    "debug_info": {
+      "name": ["Debug Info", "调试信息"]
+    },
+    "watch": {
+      "name": ["Watch", "监视"]
+    },
+    "watch_expression": {
+      "name": ["Watch Expression", "监视表达式"]
+    },
+    "view": {
+      "name": ["View", "视图"]
+    },
+    "breakpoint": {
+      "name": ["Breakpoint", "断点"]
+    },
+    "condition": {
+      "name": ["Condition", "条件"]
+    },
+    "location": {
+      "name": ["Location", "位置"]
+    },
+    "source_location": {
+      "name": ["Source Location", "源码位置"]
+    },
+    "address_location": {
+      "name": ["Address Location", "地址"]
+    },
+    "target": {
+      "name": ["Target", "调试目标"]
+    },
+    "color": {
+      "name": ["Color", "颜色"]
+    },
+    "theme_color": {
+      "name": ["Theme Color", "主题颜色"]
+    },
+    "executable": {
+      "name": ["Executable", "可执行文件"]
+    },
+    "arguments": {
+      "name": ["Arguments", "命令行参数"]
+    },
+    "exe": {
+      "name": ["Executable", "可执行文件"]
+    },
+    "dbg": {
+      "name": ["Debug Info Path", "调试信息路径"]
+    },
+    "vaddr_range": {
+      "name": ["Virtual Address Range", "虚拟地址范围"]
+    },
+    "min": {
+      "name": ["Minimum", "最小值"]
+    },
+    "max": {
+      "name": ["Maximum", "最大值"]
+    },
+    "working_directory": {
+      "name": ["Working Directory", "工作目录"]
+    },
+    "entry_point": {
+      "name": ["Entry Point", "入口点"]
+    },
+    "stdout_path": {
+      "name": ["Standard Output Path", "标准输出路径"]
+    },
+    "stderr_path": {
+      "name": ["Standard Error Path", "标准错误路径"]
+    },
+    "stdin_path": {
+      "name": ["Standard Input Path", "标准输入路径"]
+    },
+    "name": {
+      "name": ["Name", "名称"]
+    },
+    "thread": {
+      "name": ["Thread", "线程"]
+    },
+    "process": {
+      "name": ["Process", "进程"]
+    },
+    "module": {
+      "name": ["Module", "模块"]
+    },
+    "getting_started": {
+      "name": ["Getting Started", "入门"]
+    },
+    "call_stack": {
+      "name": ["Call Stack", "调用堆栈"]
+    },
+    "register": {
+      "name": ["Register", "寄存器"]
+    },
+    "hit_count": {
+      "name": ["Hit Count", "命中次数"]
+    },
+    "enabled": {
+      "name": ["Enabled", "已启用"]
+    },
+    "path": {
+      "name": ["Path", "路径"]
+    }
+  },
+  "settings": {
+    "user": {
+      "animations": {
+        "name": ["Animations", "界面动画"]
+      },
+      "scrolling_animations": {
+        "name": ["Scrolling Animations", "滚动动画"]
+      },
+      "tooltip_animations": {
+        "name": ["Tooltip Animations", "提示动画"]
+      },
+      "menu_animations": {
+        "name": ["Menu Animations", "菜单动画"]
+      },
+      "use_alternative_font_for_ui": {
+        "name": ["Use Alternative Font For UI", "为界面单独使用字体"],
+        "description": ["Uses an alternative font for non-code UI elements.", "为普通界面控件使用独立的字体。"]
+      },
+      "main_font": {
+        "name": ["UI Font", "界面字体"],
+        "description": ["The name of, or path to, the font used when displaying non-code UI elements.", "设置菜单、面板等普通界面控件的字体名称或路径。"]
+      },
+      "code_font": {
+        "name": ["Code Font", "代码字体"],
+        "description": ["The name of, or path to, the font used when displaying code.", "设置显示代码时使用的字体名称或路径。"]
+      },
+      "font": {
+        "name": ["Font", "通用字体"]
+      },
+      "theme": {
+        "name": ["User Theme", "用户主题"]
+      },
+      "show_autos_in_src_and_disasm": {
+        "name": ["Show Auto Watches In Source / Disassembly", "在源码和反汇编中显示自动监视"]
+      },
+      "autocompletion_lister": {
+        "name": ["Autocompletion Lister", "显示自动补全列表"]
+      },
+      "view_call_argument_helper": {
+        "name": ["View Call Argument Helper", "显示函数参数提示"]
+      },
+      "cursor_scope_lines": {
+        "name": ["Cursor Scope Lines", "光标作用域线"]
+      },
+      "cursor_scope_end_annotations": {
+        "name": ["Cursor Scope End Annotations", "作用域结束标注"]
+      },
+      "cursor_trail": {
+        "name": ["Cursor Trail", "光标轨迹"]
+      },
+      "thread_lines": {
+        "name": ["Thread Lines", "线程位置线"]
+      },
+      "thread_glow": {
+        "name": ["Thread Glow", "线程位置高亮"]
+      },
+      "breakpoint_lines": {
+        "name": ["Breakpoint Lines", "断点标记线"]
+      },
+      "breakpoint_glow": {
+        "name": ["Breakpoint Glow", "断点高亮"]
+      },
+      "opaque_backgrounds": {
+        "name": ["Opaque Backgrounds", "使用不透明背景"]
+      },
+      "background_blur": {
+        "name": ["Background Blur", "背景模糊"]
+      },
+      "drop_shadows": {
+        "name": ["Drop Shadows", "阴影"]
+      },
+      "rounded_corner_amount": {
+        "name": ["Rounded Corner Amount", "圆角大小"]
+      },
+      "tab_width": {
+        "name": ["User Tab Width", "制表符宽度"]
+      },
+      "focus_menu_bar_with_alt": {
+        "name": ["Focus Menu Bar With Alt", "按 Alt 聚焦菜单栏"]
+      },
+      "use_native_file_system_dialog": {
+        "name": ["Use Native File System Dialog", "使用系统文件对话框"],
+        "description": ["Uses the operating system's file system dialog box, rather than the debugger's built-in UI.", "使用操作系统提供的文件选择对话框。"]
+      },
+      "transient_tabs": {
+        "name": ["Transient Tabs", "使用临时标签页"]
+      },
+      "auto_load_last_project": {
+        "name": ["Auto Load Last Project", "自动打开上次的项目"],
+        "description": ["Enables loading the most recently opened project, if one is not specified from the command line.", "启动时打开最近使用的项目。"]
+      },
+      "auto_download_debug_info": {
+        "name": ["Auto Download Debug Info", "自动下载调试信息"],
+        "description": ["Automatically tries to download missing debug info from symbol server(s).", "尝试从符号服务器下载缺失的调试信息。"]
+      },
+      "lock_new_breakpoints_to_selected_thread": {
+        "name": ["Lock New Breakpoints To Selected Thread", "将新断点限定为选中线程"],
+        "description": ["When placing breakpoints, locks them to the selected thread by default.", "新建断点默认只在选中的线程上生效。"]
+      },
+      "check_for_updates": {
+        "name": ["Check For Updates", "检查更新"],
+        "description": ["Enables a small network request to check if there is a newer release version available.", "通过网络检查是否有新版本。"]
+      },
+      "install_to_system": {
+        "name": ["Install To System", "集成到系统"]
+      }
+    },
+    "project": {
+      "name": {
+        "name": ["Project Name", "项目名称"]
+      },
+      "tab_width": {
+        "name": ["Project Tab Width", "项目制表符宽度"]
+      },
+      "display_pointer_addresses_before_contents": {
+        "name": ["Display Pointer Addresses Before Contents", "先显示指针地址"]
+      },
+      "use_default_stl_type_views": {
+        "name": ["Use Default C++ STL Type Visualizers", "启用内置 C++ STL 类型视图"],
+        "description": ["Enables the built-in type views for C++ STL types.", "使用内置视图显示 C++ 标准库类型。"]
+      },
+      "use_default_ue_type_views": {
+        "name": ["Use Default Unreal Engine Type Visualizers", "启用内置 Unreal Engine 类型视图"],
+        "description": ["Enables the built-in type views for Unreal Engine types.", "使用内置视图显示 Unreal Engine 类型。"]
+      },
+      "theme": {
+        "name": ["Project Theme", "项目主题"]
+      }
+    }
+  },
+  "icon_buttons": {
+    "welcome.open_palette": {"icon": "RD_IconKind_List", "name": ["Open Commands & Settings Palette", "打开命令和设置面板"]},
+    "welcome.add_target": {"icon": "RD_IconKind_Add", "name": ["Add Target", "添加目标"]},
+    "drop.load_debug_info": {"icon": "RD_IconKind_Module", "name": ["Load as debug info", "载入为调试信息"]},
+    "drop.load_dump": {"icon": "RD_IconKind_Module", "name": ["Load as debuggee dump", "载入为崩溃转储"]},
+    "window.close": {"icon": "RD_IconKind_Window", "name": ["Close Window", "关闭窗口"]},
+    "window.exit": {"icon": "RD_IconKind_X", "name": ["Exit", "退出"]},
+    "panel.close": {"icon": "RD_IconKind_X", "name": ["Close Panel", "关闭面板"]}
+  },
+  "inline": {
+    "src/raddbg/raddbg_core.c": {
+      "watch.placeholder": {"anchor": "ghost_text = s({text});", "name": ["Add an expression to watch...", "添加监视表达式…"]},
+      "palette.navigate": {"anchor": "ui_label(s({text}));", "name": ["to navigate", "选择"]},
+      "palette.accept": {"anchor": "ui_label(s({text}));", "name": ["to use", "执行"]},
+      "palette.cancel": {"anchor": "ui_label(s({text}));", "name": ["to cancel", "取消"]},
+      "welcome.drop_target": {
+        "anchor": "ui_label(s({text}));",
+        "name": ["or drop target executable file", "也可以将可执行文件拖到这里"]
+      },
+      "help.palette_hint": {
+        "anchor": "ui_labelf({text});",
+        "name": ["Search for commands & settings", "搜索命令和设置"]
+      },
+      "status.idle": {"anchor": "dr_fstrs_push_new(arena, &fstrs, &params, str8_lit({text}));", "name": ["Not running", "未运行"]},
+      "status.stopped": {"anchor": "dr_fstrs_push_new(arena, &fstrs, &params, str8_lit({text}));", "name": ["Stopped", "已暂停"]},
+      "status.entry": {"anchor": "dr_fstrs_push_new(arena, &fstrs, &params, str8_lit({text}));", "name": ["Stopped at entry point", "已停在入口点"]},
+      "status.running": {
+        "anchor": ": s({text}));",
+        "name": ["  Running...", "  正在运行…"]
+      }
+    },
+    "src/raddbg/raddbg_widgets.c": {
+      "status.loading_symbols": {
+        "anchor": "&params, s({text}), .font",
+        "name": ["Loading debug info", "正在载入调试信息"]
+      }
+    }
+  }
+}
