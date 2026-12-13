@@ -20,7 +20,7 @@ lnk_section_contrib_chunk_push_atomic(LNK_SectionContribChunk *chunk, U64 count)
 }
 
 internal LNK_SectionContribChunk *
-lnk_section_contrib_chunk_list_push_chunk(Arena *arena, LNK_SectionContribChunkList *list, U64 cap, String8 sort_idx)
+lnk_section_contrib_chunk_list_push_chunk(Arena *arena, LNK_SectionContribChunkList *list, U64 cap, String8 sort_idx, COFF_SectionFlags flags)
 {
   LNK_SectionContribChunk *chunk = push_array(arena, LNK_SectionContribChunk, 1);
   chunk->count    = 0;
@@ -28,6 +28,7 @@ lnk_section_contrib_chunk_list_push_chunk(Arena *arena, LNK_SectionContribChunkL
   chunk->v        = push_array(arena, LNK_SectionContrib *, cap);
   chunk->v2       = push_array(arena, LNK_SectionContrib, cap);
   chunk->sort_idx = sort_idx;
+  chunk->flags    = flags;
   for (U64 i = 0; i < cap; i += 1) { chunk->v[i] = &chunk->v2[i]; }
   SLLQueuePush(list->first, list->last, chunk);
   list->chunk_count += 1;
@@ -456,6 +457,32 @@ lnk_fopl_from_section_contrib(COFF_SectionHeader **image_section_table, LNK_Sect
 {
   U64 foff = lnk_foff_from_section_contrib(image_section_table, sc);
   return foff + lnk_size_from_section_contrib(sc);
+}
+
+internal Rng1U64
+lnk_voff_range_from_section_contribs(COFF_SectionHeader **image_section_table, LNK_SectionArray image_sections, String8 postfix)
+{
+  Rng1U64 result = {0};
+  B32     found  = 0;
+  for EachIndex(section_idx, image_sections.count) {
+    for EachNode(chunk, LNK_SectionContribChunk, image_sections.v[section_idx]->contribs.first) {
+      if (str8_starts_with(chunk->sort_idx, postfix)) {
+        for EachIndex(i, chunk->count) {
+          LNK_SectionContrib *sc = chunk->v[i];
+          U64 size = lnk_size_from_section_contrib(sc);
+          if (size > 0) {
+            U64 begin = lnk_voff_from_section_contrib(image_section_table, sc);
+            U64 end   = begin + size;
+            result.min = found ? Min(result.min, begin) : begin;
+            result.max = found ? Max(result.max, end)   : end;
+
+            found = 1;
+          }
+        }
+      }
+    }
+  }
+  return result;
 }
 
 internal LNK_SectionContrib *

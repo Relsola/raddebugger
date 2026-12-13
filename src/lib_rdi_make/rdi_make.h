@@ -313,25 +313,28 @@ RDIM_CheckNil(nil,p) ? \
 //~ rjf: RDI Subsets
 
 #define RDIM_Subset_XList \
-X(BinarySections,              binary_sections)\
-X(Units,                       units)\
-X(Procedures,                  procedures)\
-X(GlobalVariables,             global_variables)\
-X(ThreadVariables,             thread_variables)\
-X(Constants,                   constants)\
-X(Scopes,                      scopes)\
-X(Locals,                      locals)\
-X(Types,                       types)\
-X(UDTs,                        udts)\
-X(LineInfo,                    line_info)\
-X(InlineLineInfo,              inline_line_info)\
-Y(GlobalVariableNameMap,       global_variable_name_map)\
-Y(ThreadVariableNameMap,       thread_variable_name_map)\
-Y(ProcedureNameMap,            procedure_name_map)\
-Y(ConstantNameMap,             constant_name_map)\
-Y(TypeNameMap,                 type_name_map)\
-Y(LinkNameProcedureNameMap,    link_name_procedure_name_map)\
-Y(NormalSourcePathNameMap,     normal_source_path_name_map)\
+  X(BinarySections,              binary_sections)              \
+  X(Units,                       units)                        \
+  X(Procedures,                  procedures)                   \
+  X(GlobalVariables,             global_variables)             \
+  X(ThreadVariables,             thread_variables)             \
+  X(Constants,                   constants)                    \
+  X(Scopes,                      scopes)                       \
+  X(Locals,                      locals)                       \
+  X(Types,                       types)                        \
+  X(UDTs,                        udts)                         \
+  X(LineInfo,                    line_info)                    \
+  X(InlineLineInfo,              inline_line_info)             \
+  Y(GlobalVariableNameMap,       global_variable_name_map)     \
+  Y(ThreadVariableNameMap,       thread_variable_name_map)     \
+  Y(ProcedureNameMap,            procedure_name_map)           \
+  Y(ConstantNameMap,             constant_name_map)            \
+  Y(TypeNameMap,                 type_name_map)                \
+  Y(LinkNameProcedureNameMap,    link_name_procedure_name_map) \
+  Y(NormalSourcePathNameMap,     normal_source_path_name_map)  \
+  X(Namespaces,                  namespaces)                   \
+  X(SourceLineMaps,              source_line_maps)             \
+  // end of list
 
 typedef enum RDIM_Subset
 {
@@ -1003,6 +1006,7 @@ typedef struct RDIM_BakeParams RDIM_BakeParams;
 struct RDIM_BakeParams
 {
   RDIM_SubsetFlags subset_flags;
+  RDI_U32 skip_scope_vmap;
   RDIM_TopLevelInfo top_level_info;
   RDIM_BinarySectionList binary_sections;
   RDIM_UnitChunkList units;
@@ -1011,6 +1015,13 @@ struct RDIM_BakeParams
   RDIM_UDTChunkList udts;
   RDIM_SrcFileChunkList src_files;
   RDIM_LineTableChunkList line_tables;
+};
+
+typedef struct RDIM_BakeParamsNode RDIM_BakeParamsNode;
+struct RDIM_BakeParamsNode
+{
+  RDIM_BakeParamsNode *next;
+  RDIM_BakeParams v;
 };
 
 //- rjf: data sections

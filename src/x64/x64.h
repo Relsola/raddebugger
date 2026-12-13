@@ -217,8 +217,10 @@ X64_DebugControlFlags;
 ////////////////////////////////
 //~ cpuid
 
+#if ARCH_X64
 internal void x64_cpuid(U32 leaf, U32 *eax, U32 *ebx, U32 *ecx, U32 *edx);
 internal void x64_cpuid_ex(U32 leaf, U32 sub_leaf, U32 *eax, U32 *ebx, U32 *ecx, U32 *edx);
+#endif
 
 ////////////////////////////////
 //~ fxsave/xsave

@@ -31,6 +31,18 @@ cd /D "%~dp0"
 
 :: --- Unpack Arguments -------------------------------------------------------
 for %%a in (%*) do set "%%~a=1"
+
+:: Select architecture
+set host_arch=x64
+if /I "%PROCESSOR_ARCHITECTURE%"=="ARM64" set host_arch=arm64
+set arch=%host_arch%
+if /I "%VSCMD_ARG_TGT_ARCH%"=="x64"   set arch=x64
+if /I "%VSCMD_ARG_TGT_ARCH%"=="arm64" set arch=arm64
+if "%x64%"=="1"   set arch=x64
+if "%arm64%"=="1" set arch=arm64
+echo [%arch%]
+
+:: Select compiler
 if not "%msvc%"=="1" if not "%clang%"=="1" set msvc=1
 if not "%release%"=="1" if not "%debug%"=="1" set debug_implicit=1
 if not "%release%"=="1" set debug=1
@@ -38,6 +50,27 @@ if "%debug%"=="1"   set release=0 && echo [debug mode]
 if "%release%"=="1" set debug=0 && echo [release mode]
 if "%msvc%"=="1"    set clang=0 && echo [msvc compile]
 if "%clang%"=="1"   set msvc=0 && echo [clang compile]
+
+:: Select libs
+set clang_arch_x64=x86_64
+set clang_arch_arm64=arm64
+set clang_target=!clang_arch_%arch%!-pc-windows-msvc
+if "%clang%"=="1" if /I not "%arch%"=="%VSCMD_ARG_TGT_ARCH%" (
+  set LIB=
+  set INCLUDE=
+)
+if "%msvc%"=="1" if /I not "%arch%"=="%VSCMD_ARG_TGT_ARCH%" (
+  set "vs_dir=%VSINSTALLDIR%"
+  if not defined vs_dir (
+    for /f "tokens=*" %%i in ('"%ProgramFiles(x86)%\Microsoft Visual Studio\Installer\vswhere.exe" -latest -requires Microsoft.VisualStudio.Workload.NativeDesktop -property installationPath 2^>nul') do set "vs_dir=%%i\"
+  )
+  if not defined vs_dir (
+    echo ERROR: Visual Studio installation not found for %arch% MSVC build
+    exit /b 1
+  )
+  call "!vs_dir!Common7\Tools\VsDevCmd.bat" -arch=%arch% -host_arch=%host_arch% -no_logo -startdir=none || exit /b 1
+)
+
 if "%~1"==""                     echo [default mode, assuming `raddbg` build] && set raddbg=1&& set com_shim=1&& set raddbg_com_shim=1
 if "%~1"=="release" if "%~2"=="" echo [default mode, assuming `raddbg` build] && set raddbg=1&& set com_shim=1&& set raddbg_com_shim=1
 
@@ -84,7 +117,7 @@ set cl_link=       /link /MANIFEST:EMBED /INCREMENTAL:NO /pdbaltpath:%%%%_PDB%%%
 set cl_out=        /out:
 set cl_obj_out=    /Fo:
 set cl_linker=     
-set clang_common=  -mcx16 -I..\src\ -I..\local\ -fdiagnostics-absolute-paths -Wall -Wno-unknown-warning-option -Wno-missing-braces -Wno-unused-function -Wno-unused-parameter -Wno-writable-strings -Wno-missing-field-initializers -Wno-unused-value -Wno-unused-variable -Wno-unused-local-typedef -Wno-deprecated-register -Wno-deprecated-declarations -Wno-unused-but-set-variable -Wno-single-bit-bitfield-constant-conversion -Wno-compare-distinct-pointer-types -Wno-initializer-overrides -Wno-incompatible-pointer-types-discards-qualifiers -Xclang -flto-visibility-public-std -D_USE_MATH_DEFINES -Dstrdup=_strdup -Dgnu_printf=printf -ferror-limit=10000
+set clang_common=  -target %clang_target% -I..\src\ -I..\local\ -fdiagnostics-absolute-paths -Wall -ferror-limit=10000
 set clang_debug=   call clang -g -O0 -DBUILD_DEBUG=1 -D_DEBUG %clang_common% %auto_compile_flags%
 set clang_release= call clang -g -O2 -DBUILD_DEBUG=0 -DNDEBUG %clang_common% %auto_compile_flags%
 set clang_link=    -fuse-ld=lld -Xlinker /MANIFEST:EMBED -Xlinker /pdbaltpath:%%%%_PDB%%%% -Xlinker /NATVIS:"%~dp0\src\natvis\base.natvis" -Xlinker /opt:ref -Xlinker /opt:noicf
@@ -136,19 +169,28 @@ popd
 
 :: --- Build & Run Metaprogram ------------------------------------------------
 pushd build
-if not exist metagen.exe set meta=1
-if "%meta%"=="1" (
-  echo [building metagen]
-  %compile_debug% ..\src\metagen\metagen_main.c %compile_link% %out%metagen.exe || exit /b 1
-)
-if "%no_meta%"=="" if exist metagen.exe (
-  echo [running metagen]
-  metagen.exe || exit /b 1
+if "%no_meta%"=="" (
+  if not exist metagen.exe set meta=1
+  if "!meta!"=="1" (
+    echo [building metagen]
+    if /I "%arch%"=="%host_arch%" (
+      %compile_debug% ..\src\metagen\metagen_main.c %compile_link% %out%metagen.exe || exit /b 1
+    ) else if "%clang%"=="1" (
+      call clang -target !clang_arch_%host_arch%!-pc-windows-msvc -g -O0 -DBUILD_DEBUG=1 -D_DEBUG -I..\src\ -I..\local\ -fdiagnostics-absolute-paths -Wall -Xclang -flto-visibility-public-std -ferror-limit=10000 %auto_compile_flags% ..\src\metagen\metagen_main.c %clang_link% -o metagen.exe || exit /b 1
+    ) else (
+      echo ERROR: Cross-compiling with MSVC requires existing metagen.exe or `no_meta`.
+      exit /b 1
+    )
+  )
+  if exist metagen.exe (
+    echo [running metagen]
+    metagen.exe || exit /b 1
+  )
 )
 popd
 
 :: --- Assemble BLAKE3 --------------------------------------------------------
-if not exist build\blake3.lib if "%VSCMD_ARG_TGT_ARCH%" equ "x64" (
+if not exist build\blake3.lib if "%arch%" equ "x64" (
   echo [assembling blake3]
   pushd build
   %asm% blake3_sse2_x86-64_windows_msvc.obj   ..\src\third_party\blake3\blake3_sse2_x86-64_windows_msvc.asm   || exit /b 1
@@ -159,8 +201,19 @@ if not exist build\blake3.lib if "%VSCMD_ARG_TGT_ARCH%" equ "x64" (
   popd
 )
 
+:: --- Assemble zstd ----------------------------------------------------------
+set zstd_lib=zstd_%arch%.lib
+set need_zstd=0
+for %%t in (raddbg raddbg_non_graphical radlink radbin torture) do if "!%%t!"=="1" set need_zstd=1
+if "%need_zstd%"=="1" if not exist build\%zstd_lib% (
+  echo [building %zstd_lib%]
+  pushd build
+  %compile_release% %only_compile% ..\src\third_party\zstd\zstd_build.c %obj_out%zstd_%arch%.obj || exit /b 1
+  %mklib% -out:%zstd_lib% zstd_%arch%.obj || exit /b 1
+  popd
+)
+
 :: --- Set up Oodle SDK -------------------------------------------------------
-if "%radcobj%"=="1" set oodle=1
 if "%oodle%"=="1" (
   set "oodle_sdk_path=%OODLE_SDK_DIR%"
   if not defined oodle_sdk_path (
@@ -186,22 +239,20 @@ if "%oodle%"=="1" (
     exit /b 1
   )
   echo [Oodle SDK: !oodle_sdk_path!]
-  set "compile=!compile! -DOODLE_SDK=1 -I"!oodle_sdk_path!\include""
-  if exist "!oodle_sdk_path!\redist\oo2core_*_win64.dll" (
-    copy /y "!oodle_sdk_path!\redist\oo2core_*_win64.dll" "%~dp0build\" >nul || exit /b 1
-  )
+  set "compile=!compile! -DOODLE_SDK=1 -I"!oodle_sdk_path!\include" -DOODLE_STATIC"
+  set LINK=/LIBPATH:!oodle_sdk_path!\static_lib
 )
 
 :: --- Build Everything (@build_targets) --------------------------------------
 pushd build
-if "%raddbg%"=="1"                     set didbuild=1 && %compile% ..\src\raddbg\raddbg_main.c                               %compile_link% %link_icon% %out%raddbg.exe || exit /b 1
-if "%raddbg_non_graphical%"=="1"       set didbuild=1 && %compile% -DWM_STUB=1 -DR_BACKEND=R_BACKEND_STUB ..\src\raddbg\raddbg_main.c %compile_link% %link_icon% %out%raddbg_non_graphical.exe || exit /b 1
+if "%raddbg%"=="1"                     set didbuild=1 && %compile% -DRDI_USE_ZSTD=1 ..\src\raddbg\raddbg_main.c %zstd_lib% %compile_link% %link_icon% %out%raddbg.exe || exit /b 1
+if "%raddbg_non_graphical%"=="1"       set didbuild=1 && %compile% -DRDI_USE_ZSTD=1 -DWM_STUB=1 -DR_BACKEND=R_BACKEND_STUB ..\src\raddbg\raddbg_main.c %zstd_lib% %compile_link% %link_icon% %out%raddbg_non_graphical.exe || exit /b 1
 if "%com_shim%"=="1"                   set didbuild=1 && %compile% ..\src\com_shim\com_shim_main.c                           %compile_link% %out%com_shim.exe || exit /b 1
 if "%raddbg_server%"=="1"              set didbuild=1 && %compile% ..\src\raddbg_server\raddbg_server_main.c                 %compile_link% %out%raddbg_server.exe || exit /b 1
-if "%radlink%"=="1"                    set didbuild=1 && %compile% ..\src\linker\lnk.c                                       %compile_link% %linker% /NOIMPLIB %linker% /NATVIS:"%~dp0\src\linker\linker.natvis" %out%radlink.exe || exit /b 1
-if "%radbin%"=="1"                     set didbuild=1 && %compile% ..\src\radbin\radbin_main.c                               %compile_link% %out%radbin.exe || exit /b 1
+if "%radlink%"=="1"                    set didbuild=1 && %compile% -DRDI_USE_ZSTD=1 ..\src\linker\lnk.c %zstd_lib% %compile_link% %linker% /NOIMPLIB %linker% /NATVIS:"%~dp0\src\linker\linker.natvis" %out%radlink.exe || exit /b 1
+if "%radbin%"=="1"                     set didbuild=1 && %compile% -DRDI_USE_ZSTD=1 ..\src\radbin\radbin_main.c %zstd_lib% %compile_link% %out%radbin.exe || exit /b 1
 if "%raddump%"=="1"                    set didbuild=1 && %compile% ..\src\raddump\raddump_main.c                             %compile_link% %out%raddump.exe || exit /b 1
-if "%ryan_scratch%"=="1"               set didbuild=1 && %compile% ..\src\scratch\ryan_scratch.c                             %compile_link% %out%ryan_scratch.exe || exit /b 1
+if "%ryan_scratch%"=="1"               set didbuild=1 && %compile% ..\src\scratch\ryan_scratch.c %compile_link% %out%ryan_scratch.exe || exit /b 1
 if "%textperf%"=="1"                   set didbuild=1 && %compile% ..\src\scratch\textperf.c                                 %compile_link% %out%textperf.exe || exit /b 1
 if "%convertperf%"=="1"                set didbuild=1 && %compile% ..\src\scratch\convertperf.c                              %compile_link% %out%convertperf.exe || exit /b 1
 if "%debugstringperf%"=="1"            set didbuild=1 && %compile% ..\src\scratch\debugstringperf.c                          %compile_link% %out%debugstringperf.exe || exit /b 1
@@ -210,7 +261,7 @@ if "%strip_lib_debug%"=="1"            set didbuild=1 && %compile% ..\src\strip_
 if "%mule_main%"=="1"                  set didbuild=1 && del vc*.pdb mule*.pdb && %compile_release% %only_compile% ..\src\mule\mule_inline.cpp %obj_out%mule_inline.obj && %compile_release% %only_compile% ..\src\mule\mule_o2.cpp %obj_out%mule_o2.obj && %compile_debug% %EHsc% ..\src\mule\mule_main.cpp ..\src\mule\mule_c.c mule_inline.obj mule_o2.obj %compile_link% %no_aslr% %out%mule_main.exe || exit /b 1
 if "%mule_module%"=="1"                set didbuild=1 && %compile% ..\src\mule\mule_module.cpp                               %link_dll% %out%mule_module.dll || exit /b 1
 if "%mule_hotload%"=="1"               set didbuild=1 && %compile% ..\src\mule\mule_hotload_main.c %compile_link% %out%mule_hotload.exe & %compile% ..\src\mule\mule_hotload_module_main.c %compile_link% %link_dll% %out%mule_hotload_module.dll || exit /b 1
-if "%torture%"=="1"                    set didbuild=1 && %compile% ..\src\torture\torture_main.c                             %compile_link% %out%torture.exe || exit /b1
+if "%torture%"=="1"                    set didbuild=1 && %compile% -DRDI_USE_ZSTD=1 ..\src\torture\torture_main.c %zstd_lib% %compile_link% %out%torture.exe || exit /b1
 if "%dwarf_expr_test%"=="1"            set didbuild=1 && %compile% ..\src\torture\dwarf_expr_test.c                          %compile_link% %out%dwarf_expr_test.exe || exit /b1
 if "%unit_sizes_from_pdb%"=="1"        set didbuild=1 && %compile% ..\src\scratch\unit_sizes_from_pdb.c                      %compile_link% %out%unit_sizes_from_pdb.exe || exit /b1
 if "%mule_peb_trample%"=="1" (
@@ -225,8 +276,9 @@ if "%radcobj%"=="1" (
   set didbuild=1
   set radcobj_crt=
   if "%msvc%"=="1" set radcobj_crt=/Zl
-  %compile% !radcobj_crt! -DOODLE_STATIC=1 %only_compile% ..\src\linker\radcobj_main.c %obj_out%radcobj.obj || exit /b 1
-  %mklib% -out:radcobj.lib radcobj.obj || exit /b 1
+  %compile% !radcobj_crt! %only_compile% ..\src\linker\radcobj_main.c %obj_out%radcobj.obj || exit /b 1
+  %~dp0build\prelink.exe /nod /include:radcobj_match_magic /include:radcobj_validate /include:radcobj_encode /include:radcobj_decode_range /include:radcobj_decode /include:radcobj_raw_view %~dp0build\blake3.lib %~dp0build\radcobj.obj /out:prelink.radcobj.obj || exit /b1
+  %mklib% -out:radcobj.lib %~dp0build\prelink.radcobj.obj || exit /b 1
 )
 popd
 

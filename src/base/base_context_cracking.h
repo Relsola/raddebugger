@@ -110,7 +110,7 @@
 ////////////////////////////////
 //~ rjf: Arch Cracking
 
-#if defined(ARCH_X64)
+#if defined(ARCH_X64) || defined(ARCH_ARM64)
 # define ARCH_64BIT 1
 #elif defined(ARCH_X86)
 # define ARCH_32BIT 1
@@ -241,11 +241,8 @@
 ////////////////////////////////
 //~ rjf: Unsupported Errors
 
-#if ARCH_X86
-# error You tried to build in x86 (32 bit) mode, but currently, only building in x64 (64 bit) mode is supported.
-#endif
-#if !ARCH_X64
-# error You tried to build with an unsupported architecture. Currently, only building in x64 mode is supported.
+#if !ARCH_X64 && !ARCH_ARM64
+# error You tried to build with an unsupported architecture. Only x64 and ARM64 hosts are supported.
 #endif
 
 ////////////////////////////////
@@ -254,6 +251,32 @@
 // these must come first before any other intrinsic includes
 // otherwise compiler will define macros that prevent declarations
 // of intrinsics when included next time
+
+#if COMPILER_CLANG
+# pragma clang diagnostic ignored "-Wunknown-warning-option"
+# pragma clang diagnostic ignored "-Wmissing-braces"
+# pragma clang diagnostic ignored "-Wunused-function"
+# pragma clang diagnostic ignored "-Wunused-parameter"
+# pragma clang diagnostic ignored "-Wwritable-strings"
+# pragma clang diagnostic ignored "-Wmissing-field-initializers"
+# pragma clang diagnostic ignored "-Wunused-value"
+# pragma clang diagnostic ignored "-Wunused-variable"
+# pragma clang diagnostic ignored "-Wunused-local-typedef"
+# pragma clang diagnostic ignored "-Wdeprecated-register"
+# pragma clang diagnostic ignored "-Wdeprecated-declarations"
+# pragma clang diagnostic ignored "-Wunused-but-set-variable"
+# pragma clang diagnostic ignored "-Wsingle-bit-bitfield-constant-conversion"
+# pragma clang diagnostic ignored "-Wcompare-distinct-pointer-types"
+# pragma clang diagnostic ignored "-Winitializer-overrides"
+# pragma clang diagnostic ignored "-Wincompatible-pointer-types-discards-qualifiers"
+# pragma clang diagnostic ignored "-Wfor-loop-analysis"
+#elif COMPILER_GCC
+# pragma GCC diagnostic ignored "-Wmissing-braces"
+# pragma GCC diagnostic ignored "-Wunused-function"
+# pragma GCC diagnostic ignored "-Wunused-variable"
+# pragma GCC diagnostic ignored "-Wunused-but-set-variable"
+# pragma GCC diagnostic ignored "-Wunused-value"
+#endif
 
 #if ARCH_X64 && COMPILER_CLANG
 #  if defined(__IMMINTRIN_H)

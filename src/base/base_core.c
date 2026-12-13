@@ -110,38 +110,22 @@ neg_inf32(void){
   return(x.f);
 }
 
-internal U16
-bswap_u16(U16 x)
-{
-  U16 result = (((x & 0xFF00) >> 8) |
-                ((x & 0x00FF) << 8));
-  return result;
-}
-
 internal U32
-bswap_u32(U32 x)
+bsr64(U64 x)
 {
-  U32 result = (((x & 0xFF000000) >> 24) |
-                ((x & 0x00FF0000) >> 8)  |
-                ((x & 0x0000FF00) << 8)  |
-                ((x & 0x000000FF) << 24));
-  return result;
+#if COMPILER_MSVC && ARCH_X64
+  // this must do conditional on BSR, not on x
+  unsigned long idx;
+  return _BitScanReverse64(&idx, x) ? idx : 0;
+#elif COMPILER_MSVC && ARCH_ARM64
+  return (size_t)(63 ^ _CountLeadingZeros64(x));
+#elif COMPILER_GCC || COMPILER_CLANG
+  return (size_t)(63 ^ ((x) ? __builtin_clzll(x) : 63));
+#else
+# error "unsupported compiler"
+#endif
 }
 
-internal U64
-bswap_u64(U64 x)
-{
-  // TODO(nick): naive bswap, replace with something that is faster like an intrinsic
-  U64 result = (((x & 0xFF00000000000000ULL) >> 56) |
-                ((x & 0x00FF000000000000ULL) >> 40) |
-                ((x & 0x0000FF0000000000ULL) >> 24) |
-                ((x & 0x000000FF00000000ULL) >> 8)  |
-                ((x & 0x00000000FF000000ULL) << 8)  |
-                ((x & 0x0000000000FF0000ULL) << 24) |
-                ((x & 0x000000000000FF00ULL) << 40) |
-                ((x & 0x00000000000000FFULL) << 56));
-  return result;
-}
 
 #if COMPILER_MSVC || (COMPILER_CLANG && OS_WINDOWS)
 
@@ -675,7 +659,7 @@ idx_of_zero_byte64(U8 *ptr, U64 size)
   U64 mask_lsb = 0x01 * splat;
   U64 mask_msb = 0x80 * splat;
   U64 t = (x - mask_lsb) & (~x & mask_msb);
-  return ctz64(t) / 8;
+  return t ? ctz64(t) / 8 : 8;
 #endif
 }
 

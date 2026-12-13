@@ -22,6 +22,50 @@ lnk_radcobj_no_free(void *user, void *memory)
 {
 }
 
+internal uint64_t
+lnk_radcobj_bound(void *user, uint64_t size)
+{
+  return cmp_bound(user, size);
+}
+
+internal uint64_t
+lnk_radcobj_encode(void *user, void *dst, uint64_t dst_size, const void *src, uint64_t src_size)
+{
+  return cmp_encode(user, str8((U8 *)src, src_size), str8(dst, dst_size));
+}
+
+#if !CMP_ENCODER_ONLY
+internal uint64_t
+lnk_radcobj_scratch(void *user, uint64_t size)
+{
+  U64 result = cmp_scratch(user, size);
+  return result ? result : UINT64_MAX;
+}
+
+internal uint64_t
+lnk_radcobj_decode(void *user, void *dst, uint64_t dst_size, const void *src, uint64_t src_size, void *scratch, uint64_t scratch_size)
+{
+  return cmp_decode(user, str8((U8 *)src, src_size), str8(dst, dst_size), str8(scratch, scratch_size)) ? dst_size : 0;
+}
+#endif
+
+internal RADCOBJ_Compressor
+lnk_radcobj_compressor(CMP_Ctx *cmp)
+{
+  RADCOBJ_Compressor result = {0};
+  if (cmp && cmp->sdk_type == CMP_SdkType_Oodle2) {
+    result.user     = cmp;
+    result.sdk_type = RADCOBJ_SDK_OODLE2;
+    result.bound    = lnk_radcobj_bound;
+    result.encode   = lnk_radcobj_encode;
+#if !CMP_ENCODER_ONLY
+    result.scratch  = lnk_radcobj_scratch;
+    result.decode   = lnk_radcobj_decode;
+#endif
+  }
+  return result;
+}
+
 internal String8
 lnk_obj_codec_encode(Arena *arena, CMP_Ctx *cmp, U64 segment_size, String8 data)
 {
@@ -31,7 +75,8 @@ lnk_obj_codec_encode(Arena *arena, CMP_Ctx *cmp, U64 segment_size, String8 data)
   RADCOBJ_Allocator  allocator = { &state, lnk_radcobj_arena_alloc, lnk_radcobj_no_free };
   void              *output    = 0;
   uint64_t           size      = 0;
-  const char *error = radcobj_encode(cmp, (U32)segment_size, data.str, data.size, &output, &size, &allocator);
+  RADCOBJ_Compressor compressor = lnk_radcobj_compressor(cmp);
+  const char *error = radcobj_encode(&compressor, (U32)segment_size, data.str, data.size, &output, &size, &allocator);
   if (error == NULL) {
     arena_pop(arena, state.allocation_size - size);
     result = str8(output, size);
@@ -55,10 +100,10 @@ typedef struct LNK_DebugSIndex
 internal B32
 lnk_obj_codec_debug_s_index(LNK_Obj *obj, LNK_DebugSIndex *out)
 {
-  StaticAssert(sizeof(CV_DebugS_Subsection) == sizeof(RADCOBJ_DebugSSubsection), debug_s_subsection_size);
-  StaticAssert(OffsetOf(CV_DebugS_Subsection, kind) == OffsetOf(RADCOBJ_DebugSSubsection, kind), debug_s_kind_offset);
-  StaticAssert(OffsetOf(CV_DebugS_Subsection, data_offset) == OffsetOf(RADCOBJ_DebugSSubsection, data_offset), debug_s_data_offset);
-  StaticAssert(OffsetOf(CV_DebugS_Subsection, data_size) == OffsetOf(RADCOBJ_DebugSSubsection, data_size), debug_s_size_offset);
+  StaticAssert(sizeof(CV_C13StreamSubsection) == sizeof(RADCOBJ_DebugSSubsection), debug_s_subsection_size);
+  StaticAssert(OffsetOf(CV_C13StreamSubsection, kind) == OffsetOf(RADCOBJ_DebugSSubsection, kind), debug_s_kind_offset);
+  StaticAssert(OffsetOf(CV_C13StreamSubsection, data_offset) == OffsetOf(RADCOBJ_DebugSSubsection, data_offset), debug_s_data_offset);
+  StaticAssert(OffsetOf(CV_C13StreamSubsection, data_size) == OffsetOf(RADCOBJ_DebugSSubsection, data_size), debug_s_size_offset);
 
   MemoryZeroStruct(out);
   
@@ -94,9 +139,9 @@ lnk_obj_codec_debug_s_index(LNK_Obj *obj, LNK_DebugSIndex *out)
 }
 
 internal B32
-lnk_obj_codec_debug_s_block(LNK_DebugSIndex *index, U32 section_number, U64 block_size, CV_DebugS_BlockIndex *out)
+lnk_obj_codec_debug_s_block(LNK_DebugSIndex *index, U32 section_number, U64 block_size, CV_C13StreamBlockIndex *out)
 {
-  *out = (CV_DebugS_BlockIndex){ max_U32, 0 };
+  *out = (CV_C13StreamBlockIndex){ max_U32, 0 };
 
   // the selected section list and encoded section table are both ordered
   while (index->section_cursor < index->section_count) {
@@ -113,7 +158,7 @@ lnk_obj_codec_debug_s_block(LNK_DebugSIndex *index, U32 section_number, U64 bloc
       continue;
     }
   
-    U64 count = index->subsections.size / sizeof(CV_DebugS_Subsection);
+    U64 count = index->subsections.size / sizeof(CV_C13StreamSubsection);
     if (section.subsection_base_idx > count || section.subsection_count > count - section.subsection_base_idx) {
       return 0;
     }
@@ -123,7 +168,7 @@ lnk_obj_codec_debug_s_block(LNK_DebugSIndex *index, U32 section_number, U64 bloc
     U64 cursor = 0;
     if (section.subsection_count) {
       U64                  last_idx = (U64)section.subsection_base_idx + section.subsection_count - 1;
-      CV_DebugS_Subsection last;
+      CV_C13StreamSubsection last;
       MemoryCopy(&last, index->subsections.str + last_idx * sizeof(last), sizeof(last));
 
       cursor = (U64)last.data_offset + last.data_size;
@@ -133,11 +178,11 @@ lnk_obj_codec_debug_s_block(LNK_DebugSIndex *index, U32 section_number, U64 bloc
       cursor = Min(AlignPow2(cursor, CV_C13SubSectionAlign), block_size);
     }
 
-    // a complete index may leave trailing bytes, but not another whole header
-    if (block_size - cursor >= sizeof(CV_C13SubSectionHeader)) {
+    // Only missing final alignment padding is allowed, never a partial header.
+    if (cursor != block_size) {
       return 0;
     }
-    *out = (CV_DebugS_BlockIndex){ section.subsection_base_idx, section.subsection_count };
+    *out = (CV_C13StreamBlockIndex){ section.subsection_base_idx, section.subsection_count };
     
     return 1;
   }
@@ -209,11 +254,13 @@ lnk_obj_codec_compressor_info(String8 encoded, CMP_CompressorInfoUnpacked *info_
 
   RADCOBJ_Header header;
   if (radcobj_validate(encoded.str, encoded.size, &header)) { return 0; }
+  // The standalone API supports custom codecs; the linker currently uses Oodle2.
+  if (header.compressor.sdk_type != RADCOBJ_SDK_OODLE2) { return 0; }
 
   info_out->v.raw_size      = header.compressor.raw_size;
   info_out->v.segment_count = header.compressor.segment_count;
   info_out->v.segment_size  = header.compressor.segment_size;
-  info_out->v.sdk_type      = header.compressor.sdk_type;
+  info_out->v.sdk_type      = CMP_SdkType_Oodle2;
   info_out->segments        = (CMP_PackedSegment *)(encoded.str + sizeof(header));
 
   return 1;
@@ -230,7 +277,8 @@ internal B32
 lnk_obj_codec_decode(CMP_Ctx *sdk, CMP_CompressorInfoUnpacked *compressor_info, Rng1U64 range, String8 encoded, String8 dst, String8 scratch)
 {
   RADCOBJ_Allocator allocator = { &scratch, lnk_radcobj_scratch_alloc, lnk_radcobj_no_free };
-  return radcobj_decode_range(sdk, encoded.str, encoded.size, range.min, dim_1u64(range), dst.str, dst.size, &allocator) == 0;
+  RADCOBJ_Compressor compressor = lnk_radcobj_compressor(sdk);
+  return radcobj_decode_range(&compressor, encoded.str, encoded.size, range.min, dim_1u64(range), dst.str, dst.size, &allocator) == 0;
 }
 
 internal B32
